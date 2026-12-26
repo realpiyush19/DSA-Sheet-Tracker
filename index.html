@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DSA Tracker</title>
+<meta name="claude:search" content="A 13-week DSA study tracker with a daily question checklist, hard-question marks, a revision list and progress bars. It has dark and light modes and works on phones and laptops.">
+<style>
+:root{--bg:#f7f8fa;--panel:#fff;--soft:#f0f2f6;--ink:#111827;--mut:#667085;--line:#e4e7ec;--acc:#4f46e5;--accbg:#eef2ff;--ok:#079455;--hard:#d92d20;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d12;--panel:#12151c;--soft:#1a1e27;--ink:#f2f4f7;--mut:#98a2b3;--line:#252a35;--acc:#8b85ff;--accbg:#1c1d3a;--ok:#32d583;--hard:#f97066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d12;--panel:#12151c;--soft:#1a1e27;--ink:#f2f4f7;--mut:#98a2b3;--line:#252a35;--acc:#8b85ff;--accbg:#1c1d3a;--ok:#32d583;--hard:#f97066;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:38px;padding:6px 12px;font-weight:500;transition:background .15s}
+button:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1200px;margin:auto}
+aside{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:700;font-size:16px;padding:0 10px 16px}
+#weeks button{display:flex;justify-content:space-between;width:100%;border:0;background:none;margin-bottom:2px;color:var(--mut)}
+#weeks button[aria-pressed="true"]{background:var(--accbg);color:var(--acc);font-weight:600}
+main{padding:24px;min-width:0}
+header,.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.mut{color:var(--mut);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat,.day,details.info{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.stat{padding:14px 16px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.seg{display:inline-flex;background:var(--soft);padding:3px;border-radius:10px;gap:2px}
+.seg button{border:0;background:none;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--panel);box-shadow:0 1px 3px #0002}
+input[type=search],input[type=date]{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:38px;padding:6px 10px;font-size:16px}
+details.info{padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.day{margin-top:12px;overflow:hidden}
+.day summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none}
+.day summary::-webkit-details-marker{display:none}
+.day summary .grow{flex:1}
+.day.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.num{width:34px;height:34px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-weight:700;flex:none}
+.day.full .num{background:var(--ok);color:#fff}
+.task{display:flex;align-items:center;border-top:1px solid var(--line);padding:0 10px 0 16px}
+.task:hover{background:var(--soft)}
+.task label{display:flex;gap:12px;align-items:center;flex:1;padding:11px 0;cursor:pointer;min-width:0}
+.task input{width:18px;height:18px;flex:none;accent-color:var(--ok)}
+.task.done .n{color:var(--mut);text-decoration:line-through}
+.tag{font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:8px;color:var(--hard);border:1px solid currentColor}
+.tag.x{color:var(--acc)}
+.star{border:0;background:none;font-size:18px;color:var(--mut)}
+.star.on{color:#f5a524}
+@media(max-width:800px){.app{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:10px 12px}.brand{display:none}#weeks{display:flex;overflow-x:auto;gap:6px}#weeks button{width:auto;flex:none;gap:8px;border:1px solid var(--line)}main{padding:16px}.stats{grid-template-columns:repeat(2,1fr)}input[type=search]{width:100%}}
+.app{display:block;max-width:880px}
+[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.stats{grid-template-columns:repeat(4,1fr);margin:16px 0 0}
+.stat b{font-size:18px}
+.tabs{margin-top:20px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px}
+.chips button{flex:none}
+.chips button[aria-pressed="true"],.primary,.primary:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.dots{display:flex;justify-content:space-between;margin-top:14px}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:600}
+.dot.now{border-color:var(--acc);color:var(--acc)}.dot.full{background:var(--ok);border-color:var(--ok);color:#fff}
+.sub{padding:8px 16px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mut)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+#login{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:#07070f;color:#f5f5ff;color-scheme:dark;--panel:#ffffff12;--line:#ffffff26;--mut:#b4b6d0;--ink:#f5f5ff;z-index:5}
+.orb{position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.38;pointer-events:none;animation:float 14s ease-in-out infinite alternate}
+.o1{background:#5b4dff;top:-25vmax;left:-20vmax}.o2{background:#ff6a3d;bottom:-30vmax;right:-20vmax;animation-delay:-7s}
+.hero{position:relative;width:min(380px,100%);text-align:center}
+.hero>*{animation:up .7s both}.hero>:nth-child(2){animation-delay:.12s}.hero>:nth-child(3){animation-delay:.24s}.hero>:nth-child(4){animation-delay:.36s}
+.hero h1{font-size:40px;line-height:1.1;margin:8px 0;letter-spacing:-.03em;background:linear-gradient(90deg,#fff,#a79dff,#ffb08a,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .7s .12s both,shine 7s linear infinite}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(18px);display:grid;gap:12px;margin-top:20px}
+.glass input{min-height:46px;padding:10px 14px;font-size:16px;background:#0006;border:1px solid var(--line);border-radius:12px;color:#fff}
+.glass button{min-height:46px;border:0;border-radius:12px;font-weight:700;color:#fff;background:linear-gradient(90deg,#5b4dff,#ff6a3d);transition:transform .15s}
+.glass button:hover{background:linear-gradient(90deg,#6e62ff,#ff7d55);transform:translateY(-2px)}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.12)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes shine{to{background-position:-300% 0}}
+@media(prefers-reduced-motion:reduce){#login *{animation:none!important}}
+:root{--bg:#fff0f5;--panel:#ffffffd9;--soft:#ffe3ee;--ink:#4a1631;--mut:#96597a;--line:#f8c9dc;--acc:#c2346f;--accbg:#ffdbe9;--ok:#1f8a66;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e0d17;--panel:#2d1423e0;--soft:#3d1c30;--ink:#ffeaf2;--mut:#dca6bf;--line:#57283f;--acc:#ff9ec4;--accbg:#4a1f36;--ok:#6fe0b4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e0d17;--panel:#2d1423e0;--soft:#3d1c30;--ink:#ffeaf2;--mut:#dca6bf;--line:#57283f;--acc:#ff9ec4;--accbg:#4a1f36;--ok:#6fe0b4;color-scheme:dark}
+body{font-family:Quicksand,system-ui,sans-serif;font-weight:500;background:linear-gradient(160deg,var(--bg),var(--soft),var(--bg));background-size:100% 300%;animation:bg 16s ease infinite alternate}
+h1,.brand{font-family:Pacifico,cursive;font-weight:400;letter-spacing:0;color:var(--acc)}
+#login{background:linear-gradient(140deg,#ffe4ef,#ffd1e3,#f9d9f5,#ffe9e4);background-size:300% 300%;animation:bg 12s ease infinite alternate;color:#5a1b3a;color-scheme:light;--panel:#ffffff99;--line:#f3b6d1;--mut:#95446b;--ink:#5a1b3a}
+.o1{background:#ff9fc4}.o2{background:#ffc3a8}
+.hero h1{font-family:Pacifico,cursive;font-weight:400;font-size:44px;line-height:1.4;background-image:linear-gradient(90deg,#b0245f,#e2609a,#9b3f9e,#b0245f)}
+.glass input{background:#fff;color:#5a1b3a}
+.glass button,.glass button:hover,.primary,.primary:hover,.chips button[aria-pressed="true"]{background:linear-gradient(90deg,#c2346f,#d9578f,#a8479c);color:#fff;border:0}
+.stat,.card,.day{box-shadow:0 8px 24px #d6457d1f;border-radius:18px;animation:up .6s both;transition:transform .25s,box-shadow .25s}
+.stat:hover,.card:hover,.day:hover{transform:translateY(-3px);box-shadow:0 14px 30px #d6457d38}
+.stat:nth-child(2){animation-delay:.08s}.stat:nth-child(3){animation-delay:.16s}.stat:nth-child(4){animation-delay:.24s}
+.task{transition:background .2s,padding .2s}.task:hover{padding-left:22px}
+.task input:checked{animation:pop .4s}.star.on{animation:pop .5s}
+button:active{transform:scale(.95)}
+.bar i{background:linear-gradient(90deg,#c2346f,#ff8fb8,#c2346f);background-size:200%;animation:bg 3s linear infinite alternate}
+#rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+#rain span{position:absolute;top:-8vh;animation:fall linear infinite;opacity:.55}
+@keyframes fall{to{transform:translate(var(--x),116vh) rotate(var(--r))}}
+@keyframes bg{to{background-position:100% 100%}}
+@keyframes pop{50%{transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<div id="login"><div class="orb o1"></div><div class="orb o2"></div>
+<div class="hero">
+<div style="letter-spacing:.3em;font-size:12px;color:var(--mut)">DSA TRACKER</div>
+<h1>Welcome back.</h1>
+<div style="color:var(--mut);font-size:16px">One question today beats ten planned for tomorrow.</div>
+<div><form id="form" class="glass">
+<input type="email" id="em" placeholder="Email" aria-label="Email" autocomplete="username" required>
+<input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+<button>Start solving →</button></form>
+<p id="err" role="alert" style="color:#ffb4a8"></p></div>
+</div></div>
+<div class="app" id="app" hidden><main>
+<header><div><h1>DSA</h1><div class="mut" id="streak"></div></div><div><button id="break">Take a break</button> <button id="theme"></button> <button id="logout">Sign out</button></div></header>
+<section class="stats" id="stats"></section>
+<div class="card" id="next"></div>
+<div class="seg tabs" id="tabs"></div>
+<div id="view"></div>
+<div class="card line" style="flex-wrap:wrap"><span class="mut" id="dates"></span><label class="mut">Start date <input type="date" id="start"></label><span class="mut" id="sync">Progress is saved in this browser.</span></div>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const S=[
+["A2Z intro|Breaking the Myth|Programming and computers|Think like a programmer|Flowcharts and pseudocode|Flowchart problem solving","Dry runs and debugging|Choosing a language|Learn C++","Easy and Medium problems|Harder problems|Pattern 1|Pattern 2|Pattern 3|Pattern 4","P5-22|Theory with examples","STL","Basic maths|Basic arrays","Basic hashing|Basic string|Count all digits"],
+["Count odd digits|Reverse a number|Palindrome number|Largest digit|Factorial|Armstrong|Perfect number|Prime check|Primes till N|GCD|LCM|Divisors|Sum of array|Count odd in array|Sorted check I|Reverse array|Highest occurring element|Second highest occurring|Highest + lowest frequency|Reverse string II|Palindrome check|Largest odd number in string|Longest common prefix","Isomorphic strings|Rotate string|Valid anagram|Sort by frequency|Recursion theory*|Recursion with parameters|Sum of first N|Factorial (recursion)|Sum of array II|Reverse string I|String palindrome (recursion)|Prime (recursion)|Reverse array 2|Sorted check II","Sum of digits|Fibonacci|Selection sort|Bubble sort|Insertion sort","Merge sort*|Quick sort*","Recursive bubble sort|Recursive insertion sort|Linear search|Largest element|Second largest|Max consecutive ones","Left rotate by one|Left rotate by K|Move zeros|Remove duplicates|Missing number|Union of sorted arrays|Intersection of sorted arrays|Majority element I","Leaders in array|Rearrange by sign|Spiral matrix|Pascal I|Pascal II|Pascal III|Rotate matrix 90°"],
+["Set matrix zeroes|Two Sum|3 Sum*|4 Sum*|Sort 0 1 2|Kadane","Next permutation*|Majority element II|Repeating and missing|Count inversions*|Reverse pairs*|Max product subarray","Merge without extra space*|Longest consecutive sequence|Longest subarray sum K","Largest subarray sum 0|Subarrays with given sum|Subarrays with XOR K*","Search X|Lower bound|Upper bound|Insert position|Floor and ceil|First and last occurrence|Rotated array I|Rotated array II","Minimum in rotated|Rotation count|Single element|Count occurrences|Square root|Nth root|Smallest divisor|Koko bananas","M bouquets|Ship packages in D days|Kth missing positive"],
+["Painter's partition*|Aggressive cows*|Book allocation*|Peak element|Median of 2 arrays*","Kth element of 2 arrays|Gas station*|Split array largest sum|Row with max 1s|2D matrix search|2D matrix II|Peak element II|Matrix median*","Remove outer parentheses|Max nesting depth","Roman to integer|atoi","Count substrings|Longest palindromic substring","Sum of beauty|Pow(x,n)|Generate parentheses|Power set","Count good numbers|Sort a stack"],
+["Reverse a stack|Subsequence patterns*|Subsequence sum K exists|Count subsequences sum K|Binary strings without 11|Combination sum","Combination sum II|Subsets I|Subsets II|Combination sum III|Phone letter combinations|Palindrome partitioning|Word search*|N Queen*|Rat in a maze*|M coloring*","Sudoku solver*|Expression add operators*|Singly LL intro|LL traversal","LL deletion|LL insertion|Delete head|Delete tail|Delete Kth|Delete value X|Insert at head|Insert at tail|Insert at Kth|Insert before X","LL length|LL search|Doubly LL intro","DLL deletion|DLL insertion|Array to DLL|DLL delete tail|DLL delete Kth|DLL remove node|Insert before head|Insert before tail|Insert before Kth|Insert before node|DLL delete head","Reverse DLL|Add two numbers|Odd even LL|Sort LL 0 1 2"],
+["Remove Nth from end|Reverse LL*|Add one to LL number|Middle of LL|Delete middle|Palindrome LL|Y intersection|Detect loop","Loop start|Loop length|Reverse in K group*|Rotate LL|Merge two sorted LL|Flatten LL*|Sort LL|Clone with random pointer*","DLL delete all key|DLL remove duplicates|DLL pair sum","Bits and tricks intro","Check i-th bit|Odd or even","Power of 2|Count set bits","Set rightmost unset bit|Swap numbers|Min bit flips|Single number I"],
+["Single number II*|Single number III*|Divide without / *|Power set (bits)|XOR of range|Assign cookies|Lemonade change|Fractional knapsack|Jump game I|Shortest job first","Job sequencing|N meetings|Non-overlapping intervals|Insert interval|Merge intervals|Minimum platforms|Valid parenthesis checker|Candy*","Jump game II|Sliding window theory|Max points from cards|Longest substring without repeat","Max consecutive ones III|Fruit into baskets|At most K distinct|Longest repeating replacement","Minimum window substring*|Minimum window subsequence*|Substrings with all three|Binary subarrays with sum|Nice subarrays","K different integers*|Stack and queue implementations|Stack using array","Queue using array|Stack using queue|Queue using stack|Stack using LL|Queue using LL|Balanced parentheses|Infix to postfix"],
+["Infix to prefix|Prefix to infix|Prefix to postfix|Postfix to infix","Postfix to prefix|Next greater|Next greater II|Asteroid collision|Sum of subarray minimums*|Sum of subarray ranges|Remove K digits","Next smaller|Min stack|Sliding window maximum*|Trapping rainwater*","Largest rectangle histogram*|Maximum rectangles*|Stock span|Celebrity problem|LRU cache*","LFU cache*|Greater elements to right","Binary tree intro|Inorder|Preorder|Postorder|Level order|All traversals in one","Max depth|Identical trees|Balanced tree|Diameter|Max path sum*|Symmetric tree|Children sum|Zigzag traversal"],
+["Boundary traversal|Vertical order*|Top view|Bottom view|Left/right view|Root to leaf path|LCA|Max width|Nodes at distance K*|Burn the tree*|Count complete tree nodes","Flatten tree to LL|Unique tree requirements|Build from pre + in*|Build from post + in*|Serialize/deserialize*|Morris inorder*|Morris preorder*|BST intro|BST search|BST floor and ceil","BST min and max|BST insert|BST delete|BST Kth element|Validate BST|BST LCA|BST from preorder|Successor and predecessor","BST iterator|BST two sum|Fix swapped BST*|Largest BST*|Heap theory|Heapify","Build heap|Min heap|Max heap|Check min heap|Min to max heap|Heap sort","Kth largest|Kth largest in stream|Kth smallest","K-sorted array|Merge K lists*"],
+["Replace by rank|Task scheduler*|Hand of straights|Design Twitter*","Connect sticks|Max sum combination|Median from stream*|Top K frequent","Graph intro|Graph traversal|Connected components|Provinces","Number of islands|Flood fill|Enclaves|Rotten oranges|Nearest cell with 1","Surrounded regions|Distinct islands|Cycle (undirected)|Bipartite graph","Topological sort (Kahn)|Cycle (directed)|Eventual safe states|Course schedule I|Course schedule II","Alien dictionary*|Shortest path DAG|Shortest path unit weights|Word ladder I*"],
+["Word ladder II*|Dijkstra*|Print shortest path|Binary maze|Minimum effort path","Cheapest flight K stops|Min multiplications|Ways to destination|Bellman Ford|Floyd Warshall|City with fewest neighbors|Network delay time","Swim in rising water*|MST theory|Disjoint set*","MST weight|Make network connected|Accounts merge|Islands II*|Large island*","Most stones removed|Kosaraju*|Bridges*|Articulation points*|DP intro","Climbing stairs|Frog jump|Frog jump K|Non-adjacent max sum|House robber","Ninja training|Unique paths|Unique paths II"],
+["Falling path sum|Triangle|Cherry pickup II*|Square submatrices|Stock I","Stock II|Stock III*|Stock IV*|Stock with fee|Stock with cooldown|Subset sum|Equal partition","Min difference partition*|Count subsets sum K|Partitions with difference","0/1 knapsack*|Minimum coins|Target sum|Coin change II","Unbounded knapsack|Rod cutting|LIS*|Print LIS","Largest divisible subset|Longest string chain|Bitonic subsequence|Number of LIS|LCS*","Longest common substring|Palindromic subsequence|Insertions for palindrome|Convert A to B|Shortest supersequence*|Distinct subsequences*"],
+["Edit distance*|Wildcard matching*|Word break|Count palindromic subsequences","Matrix chain multiplication*|Burst balloons*|Palindrome partitioning II*|Partition array max sum","Cut the stick*|Boolean expression ways*|Bits for trie","Trie operations|Trie advanced|Word with all prefixes|Distinct substrings","Max XOR of two|Max XOR with element*|Reverse words|Bracket reversals","Count and say|String hashing|Rabin Karp*|Z function*","KMP / LPS*|Shortest palindrome|Happy prefix|Primes till N (sieve)|Prime factorisation|Primes in range"]];
+const H="171 166 117 119 93 109 116,179 175 78 80 117 111 78,169 164 94 90 111 114 115,180 162 90 90 90 110 90,171 169 116 113 94 100 105,174 177 68 80 90 90 104,171 168 114 104 114 117 103,180 143 115 103 90 119 114,152 148 118 111 88 105 90,180 180 102 101 111 110 90,159 179 93 117 119 106 107,168 165 81 104 110 109 108,170 161 103 94 108 118 88".split(",").map(x=>x.split(" ").map(Number));
+const EX={};
+const DATA=S.map((w,i)=>w.map((d,j)=>{let a=d.split("|").flatMap(n=>n==="P5-22"?Array.from({length:18},(_,k)=>"Pattern "+(k+5)):[n]).map((n,k)=>({id:j+"_"+k,n:n.replace(/\s?\*$/,""),h:n.endsWith("*")}));if(EX[i+"_"+j])a.push({id:j+"_x",n:EX[i+"_"+j],x:1});return a}));
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let M=load("cb_m",{}),P=load("cb_p",{}),db,base,ready=false,busy=false,filter="all",week=null,open={};
+const get=(doc,k)=>(M[doc]||{})[k];
+function put(doc,k,v){(M[doc]=M[doc]||{})[k]=v;(P[doc]=P[doc]||{})[k]=v;keep("cb_m",M);keep("cb_p",P);flush()}
+async function flush(){if(!ready||busy)return;const doc=Object.keys(P)[0];if(!doc)return;busy=true;const sent={...P[doc]};
+try{await db.doc(base+"/"+doc).set({...M[doc]});for(const k in sent)if(P[doc][k]===sent[k])delete P[doc][k];if(!Object.keys(P[doc]).length)delete P[doc];keep("cb_p",P);busy=false;flush()}
+catch(e){busy=false;$("sync").textContent="Cloud save failed. Progress is safe in this browser."}}
+const started=()=>!!get("meta","d");
+const startDate=()=>get("meta","d")||new Date().toLocaleDateString("en-CA");
+const dayDate=n=>{const d=new Date(startDate()+"T00:00:00");d.setDate(d.getDate()+n);return d};
+const count=ws=>{let t=0,c=0;ws.forEach(i=>DATA[i].flat().forEach(q=>{if(!q.x){t++;if(get("s"+i,"t"+q.id))c++}}));return[c,t]};
+const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let tab="current",todayOnly=false;
+const done=(w,q)=>!!get("s"+w,"t"+q.id),dayFull=(w,j)=>DATA[w][j].every(q=>done(w,q)),full=w=>DATA[w].every((_,j)=>dayFull(w,j));
+const dayIndex=()=>!started()?-1:Math.round((new Date(iso(new Date())+"T00:00:00")-dayDate(0))/864e5);
+const all=()=>DATA.flatMap((ds,w)=>ds.flatMap((qs,j)=>qs.map((q,k)=>({q,w,j,k}))));
+function streak(){const days=new Set(all().map(x=>get("s"+x.w,"t"+x.q.id)).filter(v=>typeof v==="string"));let d=new Date(),n=0;if(!days.has(iso(d)))d.setDate(d.getDate()-1);while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+function btn(t,on,fn,c){const b=el("button",c||"",t);if(on!=null)b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
+function bar(v){const b=el("div","bar"),i=el("i");i.style.width=v*100+"%";b.append(i);return b}
+function tick(w,q,v){put("s"+w,"t"+q.id,v?iso(new Date()):0);render()}
+function task(w,q){const doc="s"+w,row=el("div","task"+(done(w,q)?" done":"")),lab=el("label"),cb=el("input"),on=!!get(doc,"r"+q.id),star=btn("★",on,()=>{put(doc,"r"+q.id,on?0:1);render()},"star"+(on?" on":""));
+cb.type="checkbox";cb.checked=done(w,q);cb.onchange=()=>tick(w,q,cb.checked);star.setAttribute("aria-label","Mark for revision: "+q.n);
+const t=el("span");t.append(el("span","n",q.n));if(q.h)t.append(el("span","tag","Hard"));lab.append(cb,t);row.append(lab,star);return row}
+function dayBox(w,j){const qs=DATA[w][j],n=qs.filter(q=>done(w,q)).length,date=dayDate(w*7+j),diff=w*7+j-dayIndex(),key=w+"-"+j,box=el("details","day"+(diff===0?" today":"")+(n===qs.length?" full":"")),sum=el("summary"),info=el("span","grow"),m=H[w][j];
+box.open=key in open?open[key]:diff===0||(dayIndex()<0&&w===0&&j===0);box.ontoggle=()=>open[key]=box.open;
+info.append(el("b","","Day "+(j+1)+(started()?" · "+date.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}):"")),el("br"),el("span","mut",qs.length+" tasks · est. "+Math.floor(m/60)+"h "+m%60+"m"));
+const state=n===qs.length?"Completed":!started()?"Not started":diff===0?"Today":diff>0?"Upcoming":"Pending";
+sum.append(el("span","num",j+1),info,el("span","mut",state+" · "+n+"/"+qs.length));box.append(sum);
+qs.filter(q=>!done(w,q)).forEach(q=>box.append(task(w,q)));
+if(n){box.append(el("div","sub","Completed tasks"));qs.filter(q=>done(w,q)).forEach(q=>box.append(task(w,q)))}return box}
+function sprintRow(w){const c=el("div","card line"),[a,b]=count([w]),l=el("div");l.append(el("b","","Sprint "+(w+1)),el("div","mut",(started()?fmt(dayDate(w*7))+" to "+fmt(dayDate(w*7+6))+" · ":"")+a+"/"+b+" done"));c.append(l,btn("Open",null,()=>{week=w;tab="current";render()}));return c}
+function render(){
+const di=dayIndex(),cur=Math.max(0,Math.min(12,Math.floor(di/7)));if(week==null)week=cur;
+const list=all(),ticked=list.filter(x=>done(x.w,x.q)),stars=list.filter(x=>get("s"+x.w,"r"+x.q.id));if(tab==="rev"&&!stars.length)tab="current";
+$("start").value=started()?startDate():"";$("break").hidden=!started();$("theme").textContent=dark()?"Light mode":"Dark mode";$("streak").textContent="Streak: "+streak()+" days";
+const hours=DATA.reduce((t,ds,w)=>t+ds.reduce((u,qs,j)=>u+H[w][j]*qs.filter(q=>done(w,q)).length/qs.length,0),0)/60;
+$("stats").replaceChildren(...[["Sprints",DATA.filter((_,w)=>full(w)).length+" / 13"],["Questions",ticked.length+" / "+list.length],["Hours covered (est.)",Math.round(hours)+" / 184"],["Progress",Math.round(ticked.length/list.length*100)+"%",ticked.length/list.length]].map(([k,v,r])=>{const c=el("div","stat");c.append(el("span","mut",k),el("b","",v));if(r!=null)c.append(bar(r));return c}));
+const box=$("next");box.className="card line";box.hidden=started();
+box.replaceChildren(el("b","","Plan not started"),btn("Start plan today",null,()=>{put("meta","d",iso(new Date()));week=null;render()},"primary"));
+$("dates").textContent=started()?"Started "+fmt(dayDate(0))+" · Est. completion "+fmt(dayDate(90)):"Start today, or pick a date.";
+const tabs=[["current","Current sprint"],["up","Upcoming"],["comp","Completed"]];if(stars.length)tabs.push(["rev","Revision ("+stars.length+")"]);
+$("tabs").replaceChildren(...tabs.map(([k,n])=>btn(n,tab===k,()=>{tab=k;render()})));
+const out=[];
+if(tab==="current"){const chips=el("div","chips");DATA.forEach((_,w)=>chips.append(btn("Sprint "+(w+1),week===w,()=>{week=w;render()})));
+const head=el("div","card"),top=el("div","line"),[a,b]=count([week]),dots=el("div","dots");
+top.append(el("b","","Sprint "+(week+1)+" · "+DATA[week].filter((_,j)=>dayFull(week,j)).length+"/7 days completed"));
+if(di>=week*7&&di<week*7+7)top.append(btn(todayOnly?"All days":"Today only",null,()=>{todayOnly=!todayOnly;render()}));
+DATA[week].forEach((_,j)=>dots.append(el("span","dot"+(dayFull(week,j)?" full":week*7+j===di?" now":""),j+1)));
+head.append(top,bar(a/b),dots);out.push(chips,head);
+const only=todayOnly&&di>=week*7&&di<week*7+7;DATA[week].forEach((_,j)=>{if(!only||week*7+j===di)out.push(dayBox(week,j))})}
+else if(tab==="rev"){const c=el("div","day");stars.forEach(x=>c.append(task(x.w,x.q)));out.push(c)}
+else{DATA.forEach((_,w)=>{if(tab==="comp"?full(w):w>cur&&!full(w))out.push(sprintRow(w))});if(!out.length)out.push(el("p","mut",tab==="comp"?"No completed sprints yet.":"No upcoming sprints."))}
+$("view").replaceChildren(...out)}
+$("start").onchange=e=>{if(e.target.value){put("meta","d",e.target.value);week=null;render()}};
+$("break").onclick=()=>{const b=$("break");if(b.dataset.ok){put("meta","d",iso(dayDate(1)));delete b.dataset.ok;b.textContent="Take a break";render()}else{b.dataset.ok=1;b.textContent="Shift plan by 1 day?";setTimeout(()=>{delete b.dataset.ok;b.textContent="Take a break"},4000)}};
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
+$("theme").onclick=()=>{const t=dark()?"light":"dark";document.documentElement.dataset.theme=t;keep("cb_theme",t);render()};
+const th=load("cb_theme",null);if(th)document.documentElement.dataset.theme=th;
+render();
+// Paste your Firebase web config here
+const firebaseConfig={apiKey:"AIzaSyCEiJ1_H8k6dClCjO5FjwVgcYb80CCDtUU",authDomain:"dsa2027-52531.firebaseapp.com",projectId:"dsa2027-52531",storageBucket:"dsa2027-52531.firebasestorage.app",messagingSenderId:"580745500363",appId:"1:580745500363:web:4c42b624cd8bbc97f32d4e"};
+if(!window.firebase||firebaseConfig.apiKey==="PASTE")$("form").onsubmit=e=>{e.preventDefault();$("err").textContent="Login is not set up yet."};
+else{
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),fs=firebase.firestore();let stop;
+$("form").onsubmit=e=>{e.preventDefault();$("err").textContent="";auth.signInWithEmailAndPassword($("em").value,$("pw").value).catch(()=>$("err").textContent="Sign in failed. Check email, password and connection.")};
+$("logout").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{$("login").hidden=!!u;$("app").hidden=!u;ready=false;if(stop)stop();if(!u){$("pw").value="";return}
+db=fs;base="users/"+u.uid+"/ticks";
+stop=fs.collection(base).onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;s.docs.forEach(x=>{M[x.id]={...M[x.id],...x.data(),...P[x.id]}});keep("cb_m",M);ready=true;$("sync").textContent="Synced to your account.";render();flush()},()=>$("sync").textContent="Sync failed. Check Firestore rules.")})}
+</script>
+<div id="rain" aria-hidden="true"></div>
+<script>
+for(let i=0;i<34;i++){const e=document.createElement("span"),r=Math.random,t=7+r()*9;e.textContent=["♥","♡","✦","✧","★"][i%5];
+e.style.cssText=`left:${r()*100}%;font-size:${10+r()*14}px;color:${["#e2609a","#ff8fb8","#e8a33d","#c77dd8"][i%4]};animation-duration:${t}s;animation-delay:-${r()*t}s;--x:${r()*30-15}vw;--r:${r()*720-360}deg`;
+document.getElementById("rain").append(e)}
+</script>
+</body>
+</html>
