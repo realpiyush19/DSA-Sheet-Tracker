@@ -105,6 +105,26 @@ button:active{transform:scale(.95)}
 @keyframes bg{to{background-position:100% 100%}}
 @keyframes pop{50%{transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}}
+/* performance */
+body,#login{animation:none;background-size:auto}
+.orb{animation:none;filter:none;background:radial-gradient(circle,#ff9fc4,transparent 65%)!important;opacity:.6}
+.glass{backdrop-filter:none;background:#ffffffd9}
+.stat,.card,.day{animation:none;transition:none;box-shadow:0 2px 8px #d6457d1a}
+.stat:hover,.card:hover,.day:hover{transform:none}
+.bar i{animation:none}
+.task,.task:hover{transition:none;padding-left:16px}
+#rain span{will-change:transform}
+/* three modes */
+:root[data-theme="love"]{--bg:#fff1f4;--panel:#fffafc;--soft:#ffe0ea;--ink:#4c0d2b;--mut:#98506f;--line:#ffc2d6;--acc:#be185d;--accbg:#ffd6e4;--ok:#0f7a5a;color-scheme:light}
+:root[data-theme="love"] body{background:linear-gradient(165deg,#fff1f4,#ffe0ec 45%,#fde4f7 75%,#fff0e8) fixed}
+:root[data-theme="love"] .stat{background:linear-gradient(145deg,#fff,#ffe8f0)}
+:root[data-theme="love"] .primary,:root[data-theme="love"] .chips button[aria-pressed="true"],:root[data-theme="love"] .bar i{background:linear-gradient(90deg,#be185d,#e11d74,#a21caf)}
+:root[data-theme="light"]{--bg:#f7f8fa;--panel:#fff;--soft:#eef0f5;--ink:#111827;--mut:#5d667a;--line:#e1e4ea;--acc:#4f46e5;--accbg:#eef2ff;--ok:#067647;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0d0f15;--panel:#161a23;--soft:#202533;--ink:#f2f4f7;--mut:#9ea7b8;--line:#2b3140;--acc:#a5a0ff;--accbg:#23244a;--ok:#32d583;color-scheme:dark}
+:root[data-theme="light"] body,:root[data-theme="dark"] body{background:var(--bg)}
+:root[data-theme="light"] h1,:root[data-theme="dark"] h1{font-family:Quicksand,system-ui,sans-serif;font-weight:700;color:var(--ink)}
+:root[data-theme="light"] .app :is(.primary,.chips button[aria-pressed="true"],.bar i),:root[data-theme="dark"] .app :is(.primary,.chips button[aria-pressed="true"],.bar i){background:#4f46e5;color:#fff}
+:root[data-theme="light"] #rain,:root[data-theme="dark"] #rain{display:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -187,7 +207,7 @@ function sprintRow(w){const c=el("div","card line"),[a,b]=count([w]),l=el("div")
 function render(){
 const di=dayIndex(),cur=Math.max(0,Math.min(12,Math.floor(di/7)));if(week==null)week=cur;
 const list=all(),ticked=list.filter(x=>done(x.w,x.q)),stars=list.filter(x=>get("s"+x.w,"r"+x.q.id));if(tab==="rev"&&!stars.length)tab="current";
-$("start").value=started()?startDate():"";$("break").hidden=!started();$("theme").textContent=dark()?"Light mode":"Dark mode";$("streak").textContent="Streak: "+streak()+" days";
+$("start").value=started()?startDate():"";$("break").hidden=!started();$("theme").textContent={love:"💗 Love",light:"☀️ Light",dark:"🌙 Dark"}[document.documentElement.dataset.theme];$("streak").textContent="Streak: "+streak()+" days";
 const hours=DATA.reduce((t,ds,w)=>t+ds.reduce((u,qs,j)=>u+H[w][j]*qs.filter(q=>done(w,q)).length/qs.length,0),0)/60;
 $("stats").replaceChildren(...[["Sprints",DATA.filter((_,w)=>full(w)).length+" / 13"],["Questions",ticked.length+" / "+list.length],["Hours covered (est.)",Math.round(hours)+" / 184"],["Progress",Math.round(ticked.length/list.length*100)+"%",ticked.length/list.length]].map(([k,v,r])=>{const c=el("div","stat");c.append(el("span","mut",k),el("b","",v));if(r!=null)c.append(bar(r));return c}));
 const box=$("next");box.className="card line";box.hidden=started();
@@ -208,9 +228,8 @@ else{DATA.forEach((_,w)=>{if(tab==="comp"?full(w):w>cur&&!full(w))out.push(sprin
 $("view").replaceChildren(...out)}
 $("start").onchange=e=>{if(e.target.value){put("meta","d",e.target.value);week=null;render()}};
 $("break").onclick=()=>{const b=$("break");if(b.dataset.ok){put("meta","d",iso(dayDate(1)));delete b.dataset.ok;b.textContent="Take a break";render()}else{b.dataset.ok=1;b.textContent="Shift plan by 1 day?";setTimeout(()=>{delete b.dataset.ok;b.textContent="Take a break"},4000)}};
-const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
-$("theme").onclick=()=>{const t=dark()?"light":"dark";document.documentElement.dataset.theme=t;keep("cb_theme",t);render()};
-const th=load("cb_theme",null);if(th)document.documentElement.dataset.theme=th;
+$("theme").onclick=()=>{const d=document.documentElement,t={love:"light",light:"dark",dark:"love"}[d.dataset.theme];d.dataset.theme=t;keep("cb_theme",t);render()};
+const th=load("cb_theme",null);document.documentElement.dataset.theme=["love","light","dark"].includes(th)?th:"love";
 render();
 // Paste your Firebase web config here
 const firebaseConfig={apiKey:"AIzaSyCEiJ1_H8k6dClCjO5FjwVgcYb80CCDtUU",authDomain:"dsa2027-52531.firebaseapp.com",projectId:"dsa2027-52531",storageBucket:"dsa2027-52531.firebasestorage.app",messagingSenderId:"580745500363",appId:"1:580745500363:web:4c42b624cd8bbc97f32d4e"};
@@ -226,7 +245,7 @@ stop=fs.collection(base).onSnapshot({includeMetadataChanges:true},s=>{if(s.metad
 </script>
 <div id="rain" aria-hidden="true"></div>
 <script>
-for(let i=0;i<34;i++){const e=document.createElement("span"),r=Math.random,t=7+r()*9;e.textContent=["♥","♡","✦","✧","★"][i%5];
+for(let i=0;i<16;i++){const e=document.createElement("span"),r=Math.random,t=7+r()*9;e.textContent=["♥","♡","✦","✧","★"][i%5];
 e.style.cssText=`left:${r()*100}%;font-size:${10+r()*14}px;color:${["#e2609a","#ff8fb8","#e8a33d","#c77dd8"][i%4]};animation-duration:${t}s;animation-delay:-${r()*t}s;--x:${r()*30-15}vw;--r:${r()*720-360}deg`;
 document.getElementById("rain").append(e)}
 </script>
