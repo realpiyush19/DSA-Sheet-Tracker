@@ -126,21 +126,81 @@ body,#login{animation:none;background-size:auto}
 :root[data-theme="light"] .app :is(.primary,.chips button[aria-pressed="true"],.bar i),:root[data-theme="dark"] .app :is(.primary,.chips button[aria-pressed="true"],.bar i){background:#4f46e5;color:#fff}
 :root[data-theme="light"] #rain,:root[data-theme="dark"] #rain{display:none}
 .time{flex:none;font-size:12px;color:var(--mut);white-space:nowrap;margin-left:8px}
+/* login v3 */
+#login{background:#0e1420;color:#e6ecf5;color-scheme:dark;--mut:#8e9bb3;display:grid;place-items:center;animation:none}
+.lg{width:min(920px,100%);display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center;font-family:Inter,system-ui,sans-serif}
+.lg h1{font:700 clamp(30px,5vw,46px)/1.12 "Space Grotesk",sans-serif;color:#e6ecf5;letter-spacing:-.02em;margin:0 0 12px}
+.lg p{color:#8e9bb3;margin:0;font-size:15px}
+.arr{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:28px}
+.arr i{font:700 15px "Space Grotesk",sans-serif;font-style:normal;text-align:center;padding:10px 0;border:1px solid #2a3652;border-radius:6px;animation:s1 6s steps(1) infinite}
+.arr i:nth-child(-n+4){animation-name:out}.arr i:nth-child(5){animation-name:mid}.arr i:nth-child(6),.arr i:nth-child(n+8){animation-name:out2}.arr i:nth-child(7){animation-name:hit}
+@keyframes mid{0%,32%{border-color:#5cc8ff;color:#5cc8ff}33%,100%{opacity:.25}}
+@keyframes out{33%,100%{opacity:.25}}
+@keyframes out2{66%,100%{opacity:.25}}
+@keyframes hit{33%,65%{border-color:#5cc8ff;color:#5cc8ff}66%,100%{background:#ffc857;border-color:#ffc857;color:#0e1420}}
+.lg form{display:grid;gap:8px;background:#161f30;border:1px solid #2a3652;border-radius:14px;padding:24px}
+.lg label{font-size:13px;color:#8e9bb3}
+.lg input{min-height:46px;padding:10px 12px;font-size:16px;background:#0e1420;color:#e6ecf5;border:1px solid #2a3652;border-radius:8px;margin-bottom:8px}
+.lg button{min-height:46px;border:0;border-radius:8px;background:#5cc8ff;color:#08111f;font-weight:700}
+.lg button:hover{background:#8ad8ff}
+#err{color:#ff9c94!important;min-height:20px;font-size:13px!important}
+@media(max-width:700px){.lg{grid-template-columns:1fr;gap:28px}}
+/* motion */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.lg{position:relative}
+.lg h1{background:linear-gradient(90deg,#fff,#5cc8ff,#b18cff,#ffc857,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite,rise .8s both}
+@keyframes flow{to{background-position:-300% 0}}
+.lg>div>p,.arr,.type{animation:rise .8s .2s both}
+.type{font:600 15px ui-monospace,monospace;color:#7ee2a8;margin-top:18px;min-height:22px}
+.type::after{content:"▌";animation:cur .8s steps(1) infinite}@keyframes cur{50%{opacity:0}}
+.arr i{position:relative}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.lg form{border:2px solid transparent;background:linear-gradient(#131c2e,#131c2e) padding-box,conic-gradient(from var(--a),#5cc8ff,#b18cff,#ff7ab6,#ffc857,#5cc8ff) border-box;animation:spin 4s linear infinite,pop .8s .3s both;box-shadow:0 0 60px #5cc8ff33}
+@keyframes spin{to{--a:360deg}}
+.lg input{transition:.25s}.lg input:focus{border-color:#5cc8ff;box-shadow:0 0 0 4px #5cc8ff33;transform:scale(1.03);outline:0}
+.lg button{position:relative;overflow:hidden;background:linear-gradient(90deg,#5cc8ff,#b18cff,#5cc8ff);background-size:200%;animation:flow 3s linear infinite;transition:transform .2s}
+.lg button:hover{transform:translateY(-3px) scale(1.03)}.lg button:active{transform:scale(.96)}
+.lg button::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:shine 2.4s infinite}
+@keyframes shine{60%,100%{left:130%}}
+.float{position:fixed;font:600 14px ui-monospace,monospace;color:#5cc8ff55;pointer-events:none;animation:up linear infinite}
+@keyframes up{from{transform:translateY(105vh)}to{transform:translateY(-10vh) rotate(12deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@media(prefers-reduced-motion:reduce){#fx,.float{display:none}}
+/* inside motion */
+:root[data-theme="dark"]{--bg:#0e1420;--panel:#161f30cc;--soft:#1d2840;--line:#2a3652;--acc:#5cc8ff;--accbg:#17304a}
+#sk{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
+:root[data-theme="dark"] #sk{display:block}
+.app{position:relative;z-index:1}
+:root[data-theme="dark"] :is(.stat,.card,.day){transition:box-shadow .3s,border-color .3s}
+:root[data-theme="dark"] :is(.stat,.card,.day):hover{border-color:#5cc8ff;box-shadow:0 0 28px #5cc8ff40}
+.day[open] .task{animation:slide .35s both}
+@keyframes slide{from{opacity:0;transform:translateX(-18px)}}
+#const{display:block;width:100%;height:auto;margin-top:8px}
+#const .lit{animation:glow 2s ease-in-out infinite}#const .now{animation:glow .9s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+#const path{stroke-dasharray:6 6;animation:dash 2s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}
+.spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:40}
+@media(prefers-reduced-motion:reduce){#sk,.spark{display:none!important}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 </head>
 <body>
-<div id="login"><div class="orb o1"></div><div class="orb o2"></div>
-<div class="hero">
-<div style="letter-spacing:.3em;font-size:12px;color:var(--mut)">DSA TRACKER</div>
-<h1>Welcome back.</h1>
-<div style="color:var(--mut);font-size:16px">One question today beats ten planned for tomorrow.</div>
-<div><form id="form" class="glass">
-<input type="email" id="em" placeholder="Email" aria-label="Email" autocomplete="username" required>
-<input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
-<button>Start solving →</button></form>
-<p id="err" role="alert" style="color:#ffb4a8"></p></div>
+<div id="login"><canvas id="fx" aria-hidden="true"></canvas><div class="lg">
+<div>
+<h1>Search less.<br>Solve more.</h1>
+<p>Sign in to pick up your DSA sheet where you left it.</p>
+<div class="arr" aria-hidden="true"><i>2</i><i>5</i><i>8</i><i>12</i><i>16</i><i>23</i><i>38</i><i>56</i><i>72</i></div>
+<div class="type" id="type" aria-hidden="true"></div>
+</div>
+<form id="form">
+<label for="em">Email</label><input type="email" id="em" autocomplete="username" required>
+<label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" required>
+<button>Sign in</button>
+<p id="err" role="alert"></p>
+</form>
 </div></div>
 <div class="app" id="app" hidden><main>
 <header><div><h1>DSA</h1><div class="mut" id="streak"></div></div><div><button id="break">Take a break</button> <button id="theme"></button> <button id="logout">Sign out</button></div></header>
@@ -230,8 +290,8 @@ else{DATA.forEach((_,w)=>{if(tab==="comp"?full(w):w>cur&&!full(w))out.push(sprin
 $("view").replaceChildren(...out)}
 $("start").onchange=e=>{if(e.target.value){put("meta","d",e.target.value);week=null;render()}};
 $("break").onclick=()=>{const b=$("break");if(b.dataset.ok){put("meta","d",iso(dayDate(1)));delete b.dataset.ok;b.textContent="Take a break";render()}else{b.dataset.ok=1;b.textContent="Shift plan by 1 day?";setTimeout(()=>{delete b.dataset.ok;b.textContent="Take a break"},4000)}};
-$("theme").onclick=()=>{const d=document.documentElement,t={love:"light",light:"dark",dark:"love"}[d.dataset.theme];d.dataset.theme=t;keep("cb_theme",t);render()};
-const th=load("cb_theme",null);document.documentElement.dataset.theme=["love","light","dark"].includes(th)?th:"love";
+$("theme").onclick=()=>{const d=document.documentElement,t={love:"light",light:"dark",dark:"love"}[d.dataset.theme];d.dataset.theme=t;keep("cb_theme2",t);render()};
+const th=load("cb_theme2",null);document.documentElement.dataset.theme=["love","light","dark"].includes(th)?th:"dark";
 render();
 // Paste your Firebase web config here
 const firebaseConfig={apiKey:"AIzaSyCEiJ1_H8k6dClCjO5FjwVgcYb80CCDtUU",authDomain:"dsa2027-52531.firebaseapp.com",projectId:"dsa2027-52531",storageBucket:"dsa2027-52531.firebasestorage.app",messagingSenderId:"580745500363",appId:"1:580745500363:web:4c42b624cd8bbc97f32d4e"};
@@ -250,6 +310,41 @@ stop=fs.collection(base).onSnapshot({includeMetadataChanges:true},s=>{if(s.metad
 for(let i=0;i<16;i++){const e=document.createElement("span"),r=Math.random,t=7+r()*9;e.textContent=["♥","♡","✦","✧","★"][i%5];
 e.style.cssText=`left:${r()*100}%;font-size:${10+r()*14}px;color:${["#e2609a","#ff8fb8","#e8a33d","#c77dd8"][i%4]};animation-duration:${t}s;animation-delay:-${r()*t}s;--x:${r()*30-15}vw;--r:${r()*720-360}deg`;
 document.getElementById("rain").append(e)}
+</script>
+<script>
+(()=>{const L=document.getElementById("login"),c=document.getElementById("fx"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+["O(log n)","binary_search()","dp[i][j]","while(l<=r)","BFS","stack.push()","return ans;","O(1)","graph","tree"].forEach((t,i)=>{const e=document.createElement("span");e.className="float";e.setAttribute("aria-hidden","true");e.textContent=t;e.style.cssText=`left:${(i*41+3)%92}%;top:0;animation-duration:${11+i%5*3}s;animation-delay:-${i*2.3}s`;L.append(e)});
+const lines=["while (you < top1Percent) solve();","if (tired) solveOne(); // never zero","streak++;  // see you tomorrow"],out=document.getElementById("type");let n=0,k=0,d=1;
+(function type(){const t=lines[n];k+=d;out.textContent=t.slice(0,k);let w=d>0?60:25;if(k>=t.length){d=-1;w=1600}else if(k<=0){d=1;n=(n+1)%lines.length;w=300}setTimeout(type,w)})();
+if(still)return;let W,H,P=[],m={x:-999,y:-999};
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(70,W*H/11000|0)},()=>({x:Math.random()*W,y:Math.random()*H,a:Math.random()-.5,b:Math.random()-.5}))};
+size();addEventListener("resize",()=>{if(innerWidth!==W)size()});L.addEventListener("pointermove",e=>{m={x:e.clientX,y:e.clientY}});
+(function draw(){requestAnimationFrame(draw);if(L.hidden)return;x.clearRect(0,0,W,H);
+P.forEach((p,i)=>{p.x=(p.x+p.a*.7+W)%W;p.y=(p.y+p.b*.7+H)%H;x.fillStyle="#8fd6ff";x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill();
+for(const q of[m,...P.slice(i+1)]){const g=Math.hypot(p.x-q.x,p.y-q.y);if(g<120){x.strokeStyle=`rgba(120,170,255,${(1-g/120)*.45})`;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}})})()})();
+</script>
+<canvas id="sk" aria-hidden="true"></canvas>
+<script>
+(()=>{const NS="http://www.w3.org/2000/svg",card=document.createElement("div");card.className="card";
+card.innerHTML='<b>Sprint constellation</b><div class="mut">Finish a day to light its star.</div><svg id="const" viewBox="0 0 320 90"></svg>';
+document.getElementById("stats").after(card);const svg=card.querySelector("svg"),PT=[[18,62],[66,30],[112,56],[160,22],[208,50],[256,18],[302,44]];
+const add=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+function sky(){svg.replaceChildren();const w=week||0;
+for(let j=1;j<7;j++){const on=dayFull(w,j-1)&&dayFull(w,j);add("path",{d:`M${PT[j-1]}L${PT[j]}`,stroke:on?"#ffc857":"#5cc8ff55","stroke-width":on?2:1,fill:"none"})}
+PT.forEach(([x,y],j)=>{const on=dayFull(w,j),now=w*7+j===dayIndex(),col=on?"#ffc857":now?"#5cc8ff":"#5a6a8f";
+if(on||now)add("circle",{cx:x,cy:y,r:13,fill:col,opacity:.25,class:on?"lit":"now"});add("circle",{cx:x,cy:y,r:on?7:5,fill:col});
+add("text",{x,y:y+26,"text-anchor":"middle","font-size":10,fill:"currentColor"}).textContent="D"+(j+1)})}
+const base=render;render=function(){base();sky()};sky();
+document.addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox"||!c.checked)return;const r=c.getBoundingClientRect();
+for(let i=0;i<18;i++){const d=document.createElement("i");d.className="spark";d.style.cssText=`left:${r.left+6}px;top:${r.top+6}px;background:${["#5cc8ff","#ffc857","#b18cff","#7ee2a8"][i%4]}`;document.body.append(d);
+const a=i/18*6.283,m=35+Math.random()*45;d.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px) scale(.2)`,opacity:0}],{duration:700,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}},true);
+const c=document.getElementById("sk"),x=c.getContext("2d");let W,H,S=[],f=null;
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*7}))};size();addEventListener("resize",()=>{if(innerWidth!==W)size()});
+(function draw(t){requestAnimationFrame(draw);if(document.documentElement.dataset.theme!=="dark"||document.getElementById("app").hidden)return;x.clearRect(0,0,W,H);
+[["#5cc8ff",.2,.25],["#b18cff",.8,.7]].forEach(([col,a,b],i)=>{const cx=W*a+Math.sin(t/4000+i*3)*80,cy=H*b+Math.cos(t/5000+i)*80,g=x.createRadialGradient(cx,cy,0,cx,cy,260);g.addColorStop(0,col+"22");g.addColorStop(1,col+"00");x.fillStyle=g;x.fillRect(0,0,W,H)});
+S.forEach(s=>{x.globalAlpha=.25+.45*Math.abs(Math.sin(t/900+s.p));x.fillStyle="#cfe6ff";x.fillRect(s.x,s.y,2,2)});x.globalAlpha=1;
+if(!f&&Math.random()<.006)f={x:Math.random()*W,y:Math.random()*H*.4,l:1};
+if(f){x.strokeStyle=`rgba(200,230,255,${f.l})`;x.beginPath();x.moveTo(f.x,f.y);x.lineTo(f.x-60,f.y-30);x.stroke();f.x+=9;f.y+=4.5;f.l-=.02;if(f.l<=0)f=null}})(0)})();
 </script>
 </body>
 </html>
